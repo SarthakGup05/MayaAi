@@ -1,0 +1,62 @@
+
+        <!DOCTYPE html>
+        <html>
+        <head><title>Speech Recognition</title></head>
+        <body>
+            <div id="status">Ready</div>
+            <script>
+                let recognition;
+                let finalTranscript = '';
+                
+                if ('webkitSpeechRecognition' in window) {
+                    recognition = new webkitSpeechRecognition();
+                } else if ('SpeechRecognition' in window) {
+                    recognition = new SpeechRecognition();
+                }
+                
+                if (recognition) {
+                    recognition.continuous = true;
+                    recognition.interimResults = true;
+                    recognition.lang = 'en-US';
+                    
+                    recognition.onresult = function(event) {
+                        let interimTranscript = '';
+                        for (let i = event.resultIndex; i < event.results.length; i++) {
+                            const transcript = event.results[i][0].transcript;
+                            if (event.results[i].isFinal) {
+                                finalTranscript += transcript + ' ';
+                            } else {
+                                interimTranscript += transcript;
+                            }
+                        }
+                        window.speechResult = finalTranscript;
+                        window.interimResult = interimTranscript;
+                    };
+                    
+                    recognition.onerror = function(event) {
+                        window.speechError = event.error;
+                    };
+                }
+                
+                function startRecognition() {
+                    if (recognition) {
+                        finalTranscript = '';
+                        recognition.start();
+                        return true;
+                    }
+                    return false;
+                }
+                
+                function stopRecognition() {
+                    if (recognition) {
+                        recognition.stop();
+                    }
+                }
+                
+                window.speechResult = '';
+                window.interimResult = '';
+                window.speechError = '';
+            </script>
+        </body>
+        </html>
+        
